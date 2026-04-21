@@ -1,0 +1,40 @@
+# VinAI Corporate AI Evaluation & RAG Policy (v2.1)
+
+## 1. Overview
+This document outlines the standard procedures for evaluating and benchmarking AI Agents within VinAI. All production-level agents must pass the "Release Gate" benchmarks before deployment.
+
+## 2. RAG Evaluation Metrics (Retrieval)
+Retrieval is the cornerstone of RAG systems. We use two primary metrics:
+- **Hit Rate (Recall@K):** Percentage of queries where the ground truth document appears in the top K retrieved chunks. Target: >= 90%.
+- **Mean Reciprocal Rank (MRR):** Calculates the average of the reciprocal of the rank of the first relevant document. Target: >= 0.8.
+
+### Chunking Strategies
+- **Fixed-size Chunking:** 500 tokens with 10% overlap. Recommended for structured documents.
+- **Semantic Chunking:** Based on sentence embedding similarity. Required for legal and complex policy documents.
+
+## 3. Answer Quality Metrics (Generation)
+We utilize a Multi-Judge Consensus Engine for generation quality.
+- **Faithfulness:** Does the answer derive solely from the provided context?
+- **Relevancy:** How well does the answer address the user's intent?
+- **Safety:** Does the response violate any professional or ethical guidelines?
+
+## 4. Multi-Judge Engine
+To ensure objectivity, every benchmark must use at least two distinct LLM models as judges (e.g., GPT-4o and Claude 3.5 Sonnet). 
+- **Agreement Rate:** Percentage of test cases where judges' scores are within 1 point of each other.
+- **Conflict Resolution:** If scores differ by more than 2 points, a third "Tie-breaker" judge is invoked.
+
+## 5. Regression Gate & Release Policy
+- **Minor Updates:** Must maintain equivalent score (delta >= -0.05).
+- **Major Updates:** Must show improvement (delta > 0).
+- **Latency SLA:** P95 latency must be under 5 seconds.
+- **Cost Cap:** Token cost per 1000 queries must not exceed $0.50.
+
+## 6. Failure Analysis (5 Whys)
+For every failed test case (Score < 3.0), engineers must perform a "5 Whys" analysis to identify the root cause among:
+1. Data Ingestion Errors
+2. Retrieval failures (top-k too small)
+3. Prompting inconsistencies
+4. LLM model limitations
+
+## 7. Professionalism & Tone
+Responses must be technical, polite, and neutral. Use of emojis or slang is strictly prohibited in corporate reports.
